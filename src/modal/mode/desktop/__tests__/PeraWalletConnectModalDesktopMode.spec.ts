@@ -178,6 +178,14 @@ describe('PeraWalletModalDesktopMode', () => {
         expect(shadowRoot.querySelector('.fake-qr')).not.toBeNull()
     })
 
+    it('leaves Pera Web out of the options when it is not offered', () => {
+        const { shadowRoot } = renderDesktopMode({
+            'is-web-wallet-avaliable': 'false',
+        })
+
+        expect(getOptionIds(shadowRoot)).toEqual(['mobile-wallet-option'])
+    })
+
     it('marks the web wallet as unavailable when Pera Web is not offered', () => {
         const { shadowRoot } = renderDesktopMode({
             'is-web-wallet-avaliable': 'false',
@@ -325,18 +333,16 @@ describe('PeraWalletModalDesktopMode', () => {
             expect(onWebWalletConnect).toHaveBeenCalledTimes(1)
         })
 
-        it('does nothing when Pera Web is not available', () => {
-            const onWebWalletConnect = vi.fn().mockResolvedValue(undefined)
-
-            window.onWebWalletConnect = onWebWalletConnect
-
+        it('is not offered when Pera Web is not available', () => {
             const { shadowRoot } = renderDesktopMode({
                 'is-web-wallet-avaliable': 'false',
             })
 
-            clickLaunchPeraWeb(shadowRoot)
-
-            expect(onWebWalletConnect).not.toHaveBeenCalled()
+            expect(
+                shadowRoot.getElementById(
+                    'pera-wallet-connect-web-wallet-launch-button',
+                ),
+            ).toBeNull()
         })
     })
 })
