@@ -53,7 +53,6 @@ describe('Connect with the Pera extension', () => {
         await expect(pera.isExtensionAvailable()).resolves.toBe(true)
         expect(getConnectOptionIds()).toEqual([
             'extension-wallet-option',
-            'web-wallet-option',
             'mobile-wallet-option',
         ])
         expect(getSelectedConnectOptionId()).toBe('extension-wallet-option')

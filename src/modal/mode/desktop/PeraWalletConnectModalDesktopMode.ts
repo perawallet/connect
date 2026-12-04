@@ -282,6 +282,8 @@ export class PeraWalletModalDesktopMode extends HTMLElement {
             this.getAttribute('promote-mobile') === 'true'
         const isExtensionEnabled =
             this.getAttribute('is-extension-enabled') === 'true'
+        const isWebWalletAvailable =
+            this.getAttribute('is-web-wallet-avaliable') !== 'false'
         const { webWalletOption, mobileWalletOption, extensionWalletOption } =
             getConnectOptions(shouldPromoteMobile, isExtensionEnabled)
 
@@ -289,20 +291,16 @@ export class PeraWalletModalDesktopMode extends HTMLElement {
         // extension's provider is present on the page; the other options collapse.
         if (isExtensionEnabled) {
             desktopModeDefaultView?.appendChild(extensionWalletOption)
-            // Tells the stylesheet more than one option is on screen, so hiding the
-            // web wallet must not force the rest permanently open.
-            desktopModeDefaultView?.classList.add(
-                'pera-wallet-connect-modal-desktop-mode__default-view--extension-enabled',
-            )
         }
 
-        if (shouldPromoteMobile) {
-            desktopModeDefaultView?.appendChild(mobileWalletOption)
-            desktopModeDefaultView?.appendChild(webWalletOption)
-        } else {
-            desktopModeDefaultView?.appendChild(webWalletOption)
-            desktopModeDefaultView?.appendChild(mobileWalletOption)
-        }
+        // Left out rather than hidden, so the stylesheet can tell when one option is left.
+        const webWalletOptions = isWebWalletAvailable ? [webWalletOption] : []
+
+        desktopModeDefaultView?.append(
+            ...(shouldPromoteMobile
+                ? [mobileWalletOption, ...webWalletOptions]
+                : [...webWalletOptions, mobileWalletOption]),
+        )
     }
 
     handleChangeView() {

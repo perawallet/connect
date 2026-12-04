@@ -50,10 +50,7 @@ describe('Connect with Pera Mobile via QR', () => {
         expect(uri).toMatch(/^wc:.+@1\?bridge=.+&key=.+&algorand=true$/)
         expect(uri).toContain(`bridge=${encodeURIComponent(FAKE_BRIDGE_URL)}`)
         expect(getRenderedQrCodeData()).toBe(uri)
-        expect(getConnectOptionIds()).toEqual([
-            'web-wallet-option',
-            'mobile-wallet-option',
-        ])
+        expect(getConnectOptionIds()).toEqual(['mobile-wallet-option'])
         expect(
             getConnectModalWrapper()?.getAttribute('is-extension-enabled'),
         ).toBe('false')
