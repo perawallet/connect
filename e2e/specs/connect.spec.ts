@@ -188,6 +188,46 @@ test.describe('connect()', () => {
             ).toBeGreaterThan(0)
         })
 
+        test('fits all of Pera Mobile in its panel when opened next to another option', async ({
+            dapp,
+        }) => {
+            await dapp.evaluate(() => {
+                void new window.PeraWalletConnect().connect().catch(() => {})
+            })
+            await expect(
+                dapp.locator('#pera-wallet-connect-modal-connect-qr-code svg'),
+            ).toBeAttached()
+            await addOptionLikeThePeraExtension(dapp)
+
+            await dapp
+                .locator(
+                    '#mobile-wallet-option .pera-wallet-accordion-toggle__button',
+                )
+                .click()
+
+            const panel = dapp.locator(
+                '#mobile-wallet-option .pera-wallet-accordion-item__content',
+            )
+            const downloadButton = dapp.locator(
+                '#pera-wallet-connect-modal-desktop-mode-download-pera-button',
+            )
+
+            await expect
+                .poll(async () => {
+                    const [panelBox, buttonBox] = await Promise.all([
+                        panel.boundingBox(),
+                        downloadButton.boundingBox(),
+                    ])
+
+                    return panelBox && buttonBox
+                        ? panelBox.y +
+                              panelBox.height -
+                              (buttonBox.y + buttonBox.height)
+                        : -1
+                })
+                .toBeGreaterThanOrEqual(0)
+        })
+
         test('opens only its own extension option when the extension is installed', async ({
             dapp,
         }) => {

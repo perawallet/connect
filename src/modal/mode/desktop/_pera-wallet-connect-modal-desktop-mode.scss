@@ -42,6 +42,15 @@
                     }
                 }
 
+                // The QR code is drawn larger once Pera Web is off, so an open option
+                // takes the lone option's height to fit it; the row Pera Web leaves
+                // free keeps the modal the same size.
+                .pera-wallet-accordion-item--active {
+                    .pera-wallet-accordion-item__content {
+                        height: 434px;
+                    }
+                }
+
                 .pera-wallet-connect-modal-desktop-mode__download-pera-description {
                     margin-top: 50px;
                 }
