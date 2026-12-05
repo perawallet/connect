@@ -376,25 +376,50 @@ Signs an ARC-60 payload (for example a Sign-In With Algorand request) with the P
 
 ##### Falcon-1024 accounts
 
-Pera's quantum accounts sign with `scheme: "falcon-1024-det"`, the same way as [use-wallet](https://github.com/TxnLab/use-wallet/pull/473) and [Lute](https://github.com/GalaxyPay/lute-connect#falcon-1024-accounts):
+Use `scheme: "falcon-1024-det"` when the connected wallet version supports ARC-60 signing for the selected Falcon account. The scheme follows [use-wallet](https://github.com/TxnLab/use-wallet/pull/473) and [Lute](https://github.com/GalaxyPay/lute-connect#falcon-1024-accounts).
 
 - A Falcon address is a hash of its public key, so `signer` must be the key itself. Take it from the account's [empty signature](#perawalletconnectgetemptysignaturesnetwork-peranetwork-promiserecordstring-string) (`pqsig.pk`).
 - The SIWA payload's `type` must also be `"falcon-1024-det"`. The wallet rejects a scheme that doesn't match it, or that the account can't sign with.
-- connect sends the key as base64, with the scheme beside it. Pera versions that can't sign Falcon ARC-60 yet reject the request.
+- connect sends the key as base64, with the scheme beside it.
 - The response keeps your `signer` and `scheme`, and `signature` is a compressed Falcon signature.
 - connect can only verify ed25519 signatures. With `verifySignature: true`, a Falcon request throws `SIGN_DATA_VERIFICATION_UNSUPPORTED` before the wallet is asked. Verify it in your app instead.
+
+Run this example after a fresh `connect()` with a non-rekeyed account. Connect returns `{}` for older Pera extension versions that lack this method. If Pera Mobile leaves the request unanswered, as older versions may do, Connect rejects with `EMPTY_SIGNATURES_TIMEOUT`. Treat a missing account entry or that timeout as an unknown signer and skip the signing request.
 
 ```typescript
 import algosdk from 'algosdk' // 3.7 or later, for post-quantum accounts
 import { verifyCompressed } from 'falcon-1024'
 
 const emptySignatures = await peraWallet.getEmptySignatures('testnet')
-const signer = algosdk
-    .msgpackRawDecodeAsMap(
-        Buffer.from(emptySignatures[accountAddress], 'base64'),
+const emptySignature = emptySignatures[accountAddress]
+if (!emptySignature) {
+    throw new Error(
+        'The wallet did not return an empty signature for this account',
     )
-    .get('pqsig')
-    ?.get('pk') // undefined for an account that isn't Falcon
+}
+
+const decoded = algosdk.msgpackRawDecodeAsMap(
+    Buffer.from(emptySignature, 'base64'),
+)
+if (decoded instanceof Map && decoded.has('sgnr')) {
+    throw new Error('This example only supports non-rekeyed accounts')
+}
+
+const pqSignature = decoded instanceof Map ? decoded.get('pqsig') : undefined
+const encodedScheme =
+    pqSignature instanceof Map ? pqSignature.get('sch') : undefined
+const signer = pqSignature instanceof Map ? pqSignature.get('pk') : undefined
+const falconPublicKeyLength = 1793
+if (
+    !(encodedScheme instanceof Uint8Array) ||
+    !Buffer.from(encodedScheme).equals(
+        Buffer.from(algosdk.FALCON_1024_SCHEME),
+    ) ||
+    !(signer instanceof Uint8Array) ||
+    signer.length !== falconPublicKeyLength
+) {
+    throw new Error('The wallet did not return a Falcon-1024 public key')
+}
 
 // The other SIWA fields as in the resolveArc60Signer example below.
 const siwa = {
@@ -420,7 +445,7 @@ const response = await peraWallet.signArc60Data(
     { scope: ScopeType.AUTH, encoding: 'base64' },
 )
 
-// The key must hash to the account (or its auth address), and the signature
+// The key must hash to the account address, and the signature
 // must cover sha256(data) || sha256(authenticatorData).
 const { address } = algosdk.addressFromPQKey(
     algosdk.FALCON_1024_SCHEME,
