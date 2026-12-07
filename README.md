@@ -1,12 +1,14 @@
 ![Pera Connect Cover Image](https://user-images.githubusercontent.com/54077855/179966121-bd9295c3-5f61-4203-b13f-851434e72d35.png)
 
-## @perawallet/connect
+# @perawallet/connect
 
 JavaScript SDK for integrating [Pera Wallet](https://perawallet.app) to web applications. For more detailed information, please check our [Pera Connect Docs](https://docs.perawallet.app/references/pera-connect/). Using [use-wallet](https://github.com/TxnLab/use-wallet) to support several wallets? See [Using with use-wallet](#using-with-use-wallet).
 
 [![](https://img.shields.io/npm/v/@perawallet/connect?style=flat-square)](https://www.npmjs.com/package/@perawallet/connect) [![](https://img.shields.io/bundlephobia/min/@perawallet/connect?style=flat-square)](https://www.npmjs.com/package/@perawallet/connect)
 
-## Getting Started
+## Overview
+
+### Getting Started
 
 [Learn how to integrate with your JavaScript application](#guide)
 
@@ -14,28 +16,9 @@ JavaScript SDK for integrating [Pera Wallet](https://perawallet.app) to web appl
 
 [Try it out using CodeSandbox](#example-applications)
 
-## Example Applications
+## Usage
 
-<details>
-  <summary>Expand details</summary>
-
-- [Using React Hooks](https://codesandbox.io/s/perawallet-connect-react-demo-zlvokc)
-
-- [Using React Hooks with React@18](https://codesandbox.io/s/perawallet-connect-react-18-demo-tig2md)
-
-- [Using Vue3](https://codesandbox.io/s/perawallet-connect-vue3-demo-yiyw4b)
-
-- [Using Svelte](https://codesandbox.io/s/perawallet-connect-svelte-demo-ys1m4x)
-
-- [Using Next.js](https://codesandbox.io/s/perawallet-connect-next-js-demo-ryhbdb)
-
-- [Using Nuxt.js](https://codesandbox.io/s/perawallet-connect-nuxt-js-demo-s65z58)
-
-- [Vanilla JS](https://codesandbox.io/s/perawallet-connect-vanillajs-demo-s5pjeo)
-
-</details>
-
-## Quick Start
+### Quick Start
 
 Let's start with installing `@perawallet/connect`
 
@@ -113,7 +96,7 @@ try {
 }
 ```
 
-## Using with use-wallet
+### Using with use-wallet
 
 If your dApp uses [use-wallet](https://github.com/TxnLab/use-wallet) v5, add Pera with [`@perawallet/use-wallet-pera`](https://github.com/perawallet/use-wallet-pera). Pera maintains that adapter, and it pins the version of this SDK it was tested against.
 
@@ -132,7 +115,7 @@ const manager = new WalletManager({ wallets: [pera()] })
 
 [`getEmptySignatures()`](#perawalletconnectgetemptysignaturesnetwork-peranetwork-promiserecordstring-string) is what the adapter will use to report account types for use-wallet 5.1.
 
-## Options
+### Options
 
 | option                   | default      | value                                   |          |
 | ------------------------ | ------------ | --------------------------------------- | -------- |
@@ -144,7 +127,7 @@ const manager = new WalletManager({ wallets: [pera()] })
 
 The options object is exported as the `PeraWalletConnectOptions` type.
 
-#### **`chainId`**
+##### **`chainId`**
 
 Determines which Algorand network your dApp uses.
 
@@ -156,21 +139,21 @@ Determines which Algorand network your dApp uses.
 
 **All Networks**: 4160
 
-#### **`shouldShowSignTxnToast`**
+##### **`shouldShowSignTxnToast`**
 
 <img width="422" alt="Group 48096937" src="https://user-images.githubusercontent.com/54077855/202682828-9ac57b62-58c1-4a83-af3b-e1b7ffad2d89.png">
 
 It's enabled by default but in some cases, you may not need the toast message (e.g. you already have signing guidance for users). To disable it, use the `shouldShowSignTxnToast` option.
 
-#### **`compactMode`**
+##### **`compactMode`**
 
 It offers a compact UI optimized for smaller screens, with a minimum resolution of 400x400 pixels.
 
-#### **`shouldPreferExtension`**
+##### **`shouldPreferExtension`**
 
 When the Pera browser extension is installed, the connect modal lists "Connect with Pera Extension" first and pre-selects it. Set this to `false` to leave the extension out of the modal and only offer the QR code and Pera Web options. See [Browser extension](#browser-extension-windowpera) below.
 
-#### **`algod`**
+##### **`algod`**
 
 Connect reads account state from an Algorand node in two places: `resolveArc60Signer`, and the auth-address lookup behind `signData` verification. By default those reads go to the public [AlgoNode](https://algonode.io) endpoints (`mainnet-api.algonode.cloud`, `testnet-api.algonode.cloud`), which need no API token.
 
@@ -194,9 +177,9 @@ const peraWallet = new PeraWalletConnect({
 
 The client is used as you built it, so anything `algosdk.Algodv2` supports works — a tokenless node (`new algosdk.Algodv2("", "http://localhost", 4001)`), a provider that wants its own header (`new algosdk.Algodv2({"X-API-Key": key}, server, "")`), or a custom `BaseHTTPClient`.
 
-## Methods
+### Methods
 
-#### `PeraWalletConnect.connect(): Promise<string[]>`
+##### `PeraWalletConnect.connect(): Promise<string[]>`
 
 Starts the initial connection flow and returns the array of account addresses.
 
@@ -204,23 +187,23 @@ It rejects with `CONNECT_MODAL_CLOSED` when the user closes the modal, from its 
 
 Only the first outcome counts. A wallet approval that arrives after the call settled (for example the user approves on the phone after closing the modal, after connecting with the extension, or in the extension's approval window after `connect()` was called again) is not stored, and the pairings the call no longer needs are closed. Calling `connect()` again before the previous call settles starts over with a new pairing in the modal, and the previous call settles the way the new one does.
 
-#### `PeraWalletConnect.reconnectSession(): Promise<string[]>`
+##### `PeraWalletConnect.reconnectSession(): Promise<string[]>`
 
 Reconnects to the wallet if there is any active connection and returns the array of account addresses.
 
-#### `PeraWalletConnect.disconnect(): Promise<void | undefined>`
+##### `PeraWalletConnect.disconnect(): Promise<void | undefined>`
 
 Disconnects from the wallet and resets the related storage items. Pera's session state lives only under its own `localStorage` keys (`PeraWallet.Wallet` and `PeraWallet.WalletConnect`), so disconnecting never removes another wallet's WalletConnect session. A session stored under the shared `walletconnect` key by earlier versions is migrated to `PeraWallet.WalletConnect` automatically the first time `PeraWalletConnect` is instantiated.
 
-#### `PeraWalletConnect.platform: PeraWalletPlatformType`
+##### `PeraWalletConnect.platform: PeraWalletPlatformType`
 
 Returns the platform of the active session. Possible responses: _`mobile | web | extension | null`_
 
-#### `PeraWalletConnect.isExtensionAvailable(): Promise<boolean>`
+##### `PeraWalletConnect.isExtensionAvailable(): Promise<boolean>`
 
 Resolves with whether the Pera browser extension's provider (`window.pera`) is present on the page. See [Browser extension](#browser-extension-windowpera).
 
-#### `PeraWalletConnect.on(event, handler): () => void`
+##### `PeraWalletConnect.on(event, handler): () => void`
 
 Subscribes to session events and returns the unsubscribe function.
 
@@ -233,25 +216,25 @@ Handlers stay subscribed until you call the returned function, so register them 
 const unsubscribe = peraWallet.on('disconnect', () => setAccountAddress(null))
 ```
 
-#### `PeraWalletConnect.dispose(): void`
+##### `PeraWalletConnect.dispose(): void`
 
 Releases everything the instance holds — the `window.pera` subscriptions and any WalletConnect connector and its bridge connection — without touching the wallet session. Call it when the component owning the instance unmounts; under React StrictMode or hot reload, an undisposed instance keeps listening and swallows events the live one should handle. Use `disconnect()` to end the session itself.
 
 An instance can be used again after `dispose()`, as with a module-level instance whose component mounts again: `reconnectSession()`, `connect()` and signing subscribe to `window.pera` again (call `dispose()` again on the next unmount). `disconnect()` revokes the extension session without subscribing again, so it can follow `dispose()` in an unmount cleanup.
 
-#### `PeraWalletConnect.isConnected: boolean`
+##### `PeraWalletConnect.isConnected: boolean`
 
 Checks if there's any active session regardless of platform. Possible responses: _`true | false`_
 
-#### `PeraWalletConnect.isPeraDiscoverBrowser: boolean`
+##### `PeraWalletConnect.isPeraDiscoverBrowser: boolean`
 
 Checks if it is on Pera Discover Browser. Possible responses: _`true | false`_
 
-#### `PeraWalletConnect.signTransaction(txGroups: SignerTransaction[][], signerAddress?: string): Promise<Uint8Array[]>`
+##### `PeraWalletConnect.signTransaction(txGroups: SignerTransaction[][], signerAddress?: string): Promise<Uint8Array[]>`
 
 Starts the sign process and returns the signed transaction in `Uint8Array`
 
-#### `PeraWalletConnect.transactionSigner: TransactionSigner`
+##### `PeraWalletConnect.transactionSigner: TransactionSigner`
 
 An algosdk [`TransactionSigner`](https://github.com/algorand/js-algorand-sdk/blob/develop/src/signer.ts) backed by the current wallet connection, so Pera can be plugged straight into `AtomicTransactionComposer` (or anything else that accepts a signer). The whole group is sent to the wallet in a single request; transactions not assigned to Pera are shown to the user but not signed. The same function instance is returned on every access, which is what lets the composer batch every Pera-signed transaction into one prompt. The signer carries only the transactions themselves; if you need `authAddr`, `msig` or a per-transaction `message`, call `signTransaction` directly.
 
@@ -283,7 +266,7 @@ const result = await atc.execute(algod, 4)
 
 </details>
 
-#### `PeraWalletConnect.signData(data: PeraWalletArbitraryData[], signer: string, verifySignature?: boolean): Promise<Uint8Array[]>`
+##### `PeraWalletConnect.signData(data: PeraWalletArbitraryData[], signer: string, verifySignature?: boolean): Promise<Uint8Array[]>`
 
 Starts the signing process for arbitrary data signing and returns the signed data in `Uint8Array`. The wallet signs each item with the `"MX"` prefix, exactly like `algosdk.signBytes`, so each signature verifies with `algosdk.verifyBytes` against the account that signed it, or with `verifySignature` below. `signer` should be a valid Algorand address that exists in the user's wallet.
 
@@ -334,7 +317,7 @@ const verifiedSignedData: Uint8Array[] = await peraWallet.signData(
 
 </details>
 
-#### `PeraWalletConnect.verifySignature(data: Uint8Array, signature: Uint8Array, signerAddress: string): boolean`
+##### `PeraWalletConnect.verifySignature(data: Uint8Array, signature: Uint8Array, signerAddress: string): boolean`
 
 Verifies a signature against the provided data and signer address. This method can be used independently to verify signatures returned from `signData` or other sources. When `signData` is called with `verifySignature: true`, it uses this method internally to verify the signatures.
 
@@ -368,13 +351,13 @@ if (isValid) {
 
 </details>
 
-#### `PeraWalletConnect.signArc60Data(payload: PeraWalletArc60SignData, metadata: SignMetadata, verifySignature?: boolean): Promise<PeraWalletArc60SignDataResponse>`
+##### `PeraWalletConnect.signArc60Data(payload: PeraWalletArc60SignData, metadata: SignMetadata, verifySignature?: boolean): Promise<PeraWalletArc60SignDataResponse>`
 
 Signs an ARC-60 payload (for example a Sign-In With Algorand request) with the Pera mobile wallet or the Pera extension. `payload.signer` is the public key that must sign, `payload.domain` must match your page origin, and `metadata` is `{scope: ScopeType.AUTH, encoding: "base64"}`. With `verifySignature: true` the returned signature is checked against `payload.signer` before resolving. For rekeyed accounts see `resolveArc60Signer` below.
 
 `payload.scheme` names the signing scheme, as proposed for ARC-60 in [algorandfoundation/ARCs#494](https://github.com/algorandfoundation/ARCs/pull/494). Leave it out for ed25519, which is what every request used before schemes existed. Those requests go to the wallet unchanged.
 
-##### Falcon-1024 accounts
+###### Falcon-1024 accounts
 
 Pera's quantum accounts sign with `scheme: "falcon-1024-det"`, the same way as [use-wallet](https://github.com/TxnLab/use-wallet/pull/473) and [Lute](https://github.com/GalaxyPay/lute-connect#falcon-1024-accounts):
 
@@ -435,7 +418,7 @@ const ok =
     verifyCompressed(response.signer, response.signature, signedBytes)
 ```
 
-#### `PeraWalletConnect.resolveArc60Signer(accountAddress: string, network?: PeraWalletNetwork): Promise<PeraWalletArc60SignerResolution>`
+##### `PeraWalletConnect.resolveArc60Signer(accountAddress: string, network?: PeraWalletNetwork): Promise<PeraWalletArc60SignerResolution>`
 
 Resolves who has to sign an ARC-60 request for `accountAddress`. An ARC-60 signature is verified against the `signer` public key, and Pera never substitutes another key. If the account is rekeyed, its own key no longer controls it, so the request must name the on-chain **auth address** as `signer` while the SIWA payload keeps the account as `account_address`. Pera refuses a rekeyed account that names itself as `signer`, and it can only sign when the user's wallet holds the auth address as a key-bearing or Ledger account (a watch-only or multisig auth address cannot sign ARC-60).
 
@@ -502,7 +485,7 @@ const response = await peraWallet.signArc60Data(
 
 </details>
 
-#### `PeraWalletConnect.getEmptySignatures(network?: PeraNetwork): Promise<Record<string, string>>`
+##### `PeraWalletConnect.getEmptySignatures(network?: PeraNetwork): Promise<Record<string, string>>`
 
 Returns each connected account's **empty signature**, as defined by [use-wallet](https://github.com/TxnLab/use-wallet/pull/465): base64 of a `SignedTransaction` without its `txn` field. It tells you the account type (ed25519, multisig, logic sig or post-quantum) and lets you simulate with correctly shaped signatures. Accounts missing from the result are unknown.
 
@@ -528,7 +511,7 @@ It rejects with these `error.data.type` values:
 | `EMPTY_SIGNATURES_TIMEOUT`             | Pera didn't answer within 30 seconds                                                         |
 | `EMPTY_SIGNATURES`                     | `error.data.detail.reason` is `"wallet-error"`, `"session-changed"` or `"invalid-result"`    |
 
-## Customizing Style
+### Customizing Style
 
 You can override the z-index using the `.pera-wallet-modal` class so that the modal does not conflict with another component on your application.
 
@@ -539,7 +522,7 @@ You can override the z-index using the `.pera-wallet-modal` class so that the mo
 }
 ```
 
-## Your app name on Pera Wallet
+### Your app name on Pera Wallet
 
 By default, the connect wallet drawer on Pera Wallet gets the app name from `document.title`.
 
@@ -552,27 +535,27 @@ In some cases, you may want to customize it. You can achieve this by adding a me
 />
 ```
 
-## WalletConnect
+### WalletConnect
 
 `@perawallet/connect` talks to the Pera mobile app over **WalletConnect v1**, through [`@perawallet/walletconnect`](https://github.com/perawallet/pera-walletconnect-ts), a v1 client that Pera maintains. WalletConnect v2 is not supported, and the Pera mobile app only accepts v1 pairing URIs. Sessions run through Pera-hosted bridge servers, so no WalletConnect Cloud project ID is needed.
 
-## Browser extension (`window.pera`)
+### Browser extension (`window.pera`)
 
 The Pera browser extension injects a provider at `window.pera` on every `https` page (and `http://localhost`) before any page script runs. When it is present, `@perawallet/connect` uses it directly instead of WalletConnect: the connect modal lists "Connect with Pera Extension" first and pre-selects it, and `connect()`, `reconnectSession()`, `signTransaction()`, `signData()`, `signArc60Data()` and `disconnect()` all go through the provider. Pages without the extension behave exactly as before, and users can still pick the QR code or Pera Web options from the same modal.
 
 The SDK detects the provider synchronously when it is constructed, so no probe or handshake delays the connect modal. Call `peraWallet.isExtensionAvailable()` if you want to know yourself, or `getPeraProvider()` to reach the provider directly. Pass `shouldPreferExtension: false` to keep the extension out of the modal.
 
-#### `connect()` needs a user gesture
+##### `connect()` needs a user gesture
 
 The extension only opens its approval window for a first-time connection while the page has transient user activation (a click or key press within the last few seconds). The SDK's extension button calls `window.pera.connect()` synchronously from its click handler, so the normal flow works out of the box. If you build your own UI on top of `window.pera`, call `connect()` directly inside your click handler, before any `await`; a connect without activation fails with code `-32001` and no approval window.
 
 Once your origin is approved, `reconnectSession()` resolves silently with the wallet's current accounts on every page load. If the user has revoked the site, it resolves with `[]` just like any other missing session. Any other failure — a wallet on a network your `chainId` does not allow, or the extension's service worker restarting mid page-load — rejects with the cause at `error.data.type` and leaves the approval in place, so a later reload picks the session back up.
 
-#### Networks
+##### Networks
 
 With a specific `chainId` (`416001`, `416002`, `416003`) the SDK asks the extension for that network, and `connect()` rejects with `CONNECT_NETWORK_MISMATCH` when the wallet is on a different one. With the default `4160` the wallet connects on whatever network it is on. Subscribe to `peraWallet.on("networkChanged", ...)` to follow later switches.
 
-#### Errors
+##### Errors
 
 Provider errors are mapped onto the SDK's `PeraWalletConnectError` types:
 
@@ -585,7 +568,7 @@ Provider errors are mapped onto the SDK's `PeraWalletConnectError` types:
 
 The wallet applies its own approval timeout (about five minutes); the SDK adds none, so users can take their time. The original provider error is attached as `error.data.detail`.
 
-#### Using `window.pera` directly
+##### Using `window.pera` directly
 
 The provider's types are exported for dApps that talk to it themselves:
 
@@ -599,6 +582,37 @@ import {
 const pera = getPeraProvider() // PeraProvider | null, also typed as window.pera
 ```
 
+## Documentation
+
+### Example Applications
+
+<details>
+  <summary>Expand details</summary>
+
+- [Using React Hooks](https://codesandbox.io/s/perawallet-connect-react-demo-zlvokc)
+
+- [Using React Hooks with React@18](https://codesandbox.io/s/perawallet-connect-react-18-demo-tig2md)
+
+- [Using Vue3](https://codesandbox.io/s/perawallet-connect-vue3-demo-yiyw4b)
+
+- [Using Svelte](https://codesandbox.io/s/perawallet-connect-svelte-demo-ys1m4x)
+
+- [Using Next.js](https://codesandbox.io/s/perawallet-connect-next-js-demo-ryhbdb)
+
+- [Using Nuxt.js](https://codesandbox.io/s/perawallet-connect-nuxt-js-demo-s65z58)
+
+- [Vanilla JS](https://codesandbox.io/s/perawallet-connect-vanillajs-demo-s5pjeo)
+
+</details>
+
 ## Contributing
 
 All contributions are welcomed! To get more information about the details, please read the [contribution](./CONTRIBUTING.md) guide first.
+
+## Security
+
+Please report vulnerabilities privately, never in a public issue. See the [security policy](https://github.com/perawallet/.github/blob/main/SECURITY.md).
+
+## License
+
+[Apache-2.0](LICENSE)

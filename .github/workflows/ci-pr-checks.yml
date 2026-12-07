@@ -1,0 +1,21 @@
+name: CI / PR Checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    uses: perawallet/.github/.github/workflows/pr-title.yml@main
+  cla:
+    uses: perawallet/.github/.github/workflows/cla.yml@main
+  actionlint:
+    if: github.event.action != 'edited'
+    uses: perawallet/.github/.github/workflows/actionlint.yml@main
