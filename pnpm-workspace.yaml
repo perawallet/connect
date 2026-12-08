@@ -3,6 +3,7 @@
 overrides:
   immutable@>=5.0.0 <5.1.8: ^5.1.8
   source-map-js@>=1.0.0 <1.2.2: ^1.2.2
+  terser@>=5.0.0 <5.51.3: ^5.51.3
 
 # Supply-chain hardening: a release has to be a week old before it installs, so
 # a compromised publish is usually caught and yanked first. Keep in sync with
