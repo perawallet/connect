@@ -1,4 +1,6 @@
 version: 2
+# Version updates are off: open-pull-requests-limit is 0 on every entry, so
+# Dependabot only opens PRs for security fixes (those have their own limit).
 updates:
   # Grouped by risk so a week's bumps arrive as a few PRs instead of one per
   # package. The 7-day cooldown mirrors pnpm's minimumReleaseAge, so Dependabot
@@ -12,7 +14,7 @@ updates:
       day: monday
       time: "09:00"
       timezone: Europe/London
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 0
     versioning-strategy: increase-if-necessary
     cooldown:
       default-days: 7
@@ -65,7 +67,7 @@ updates:
       day: monday
       time: "09:00"
       timezone: Europe/London
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
     labels:
