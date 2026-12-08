@@ -150,6 +150,16 @@ class MessageListener {
     }
 
     private handleMessage(event: MessageEvent): void {
+        // The app answers by posting into this window, so a message from
+        // another frame or window is not a reply. An event the page dispatches
+        // itself carries no source or origin and is let through.
+        if (
+            (event.source && event.source !== window) ||
+            (event.origin && event.origin !== window.location.origin)
+        ) {
+            return
+        }
+
         try {
             const data =
                 typeof event.data === 'string'
