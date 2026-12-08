@@ -25,6 +25,10 @@ updates:
     labels:
       - dependencies
     groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
       types:
         patterns:
           - "@types/*"
@@ -74,6 +78,10 @@ updates:
       - dependencies
       - ci
     groups:
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
       actions:
         patterns:
           - "*"
