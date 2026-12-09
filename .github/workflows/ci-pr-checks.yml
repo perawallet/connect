@@ -17,5 +17,4 @@ jobs:
   cla:
     uses: perawallet/.github/.github/workflows/cla.yml@main
   actionlint:
-    if: github.event.action != 'edited'
     uses: perawallet/.github/.github/workflows/actionlint.yml@main
