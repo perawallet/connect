@@ -432,6 +432,42 @@ describe('webviewBridge', () => {
             },
         )
 
+        it.each([
+            [
+                'another window',
+                { source: {} as Window, origin: window.location.origin },
+            ],
+            ['another origin', { source: window, origin: 'https://evil.test' }],
+        ])(
+            'ignores a response posted from %s',
+            async (_, init: MessageEventInit) => {
+                const handleRequest = setAndroidInterface()
+                const promise =
+                    callMobileMethodWithResponse('getPublicSettings')
+                const id = sentRequestId(handleRequest)
+
+                window.dispatchEvent(
+                    new MessageEvent('message', {
+                        ...init,
+                        data: {
+                            jsonrpc: '2.0',
+                            id,
+                            result: { theme: 'light' },
+                        },
+                    }),
+                )
+                window.dispatchEvent(
+                    new MessageEvent('message', {
+                        source: window,
+                        origin: window.location.origin,
+                        data: { jsonrpc: '2.0', id, result: { theme: 'dark' } },
+                    }),
+                )
+
+                await expect(promise).resolves.toEqual({ theme: 'dark' })
+            },
+        )
+
         it('settles a request only once', async () => {
             const handleRequest = setAndroidInterface()
             const promise = callMobileMethodWithResponse('getPublicSettings')
