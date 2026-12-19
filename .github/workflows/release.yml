@@ -43,6 +43,13 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: pnpm
 
+      # A tag can be pushed on any commit; only reviewed code on main ships.
+      - name: Verify the tagged commit is on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::${GITHUB_REF_NAME} is not on main"; exit 1; }
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
