@@ -211,6 +211,8 @@ describe('PeraWalletConnectModalPendingMessageSection', () => {
 
         element.remove()
         wrapper.append(element)
+        // jsdom queues the load event of each connected <style> as a timer.
+        vi.advanceTimersByTime(0)
 
         expect(vi.getTimerCount()).toBe(1)
 

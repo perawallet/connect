@@ -13,3 +13,12 @@ minimumReleaseAgeExclude:
   - '@perawallet/walletconnect'
 
 strictPeerDependencies: true
+
+# pnpm 11+ no longer reads ignore-scripts from .npmrc.
+ignoreScripts: true
+
+# pnpm 11+ fails an install on a build script that is neither allowed nor
+# denied. Both ship prebuilt binaries as optional dependencies.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false

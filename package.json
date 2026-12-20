@@ -49,7 +49,7 @@
   "dependencies": {
     "@evanhahn/lottie-web-light": "5.13.0",
     "@perawallet/walletconnect": "1.0.4",
-    "bowser": "2.14.1",
+    "bowser": "2.15.1",
     "buffer": "^6.0.3",
     "qr-code-styling": "1.9.2",
     "tweetnacl": "^1.0.3"
@@ -58,23 +58,23 @@
     "algosdk": "^3.5.2"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.2",
-    "@playwright/test": "^1.64.0",
-    "@types/node": "^24.10.0",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
-    "@vitest/coverage-v8": "^5.0.3",
-    "algosdk": "^3.8.0",
-    "jsdom": "^30.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "algosdk": "^3.9.0",
+    "jsdom": "^31.2.0",
     "jsqr": "^1.4.0",
-    "oxfmt": "^0.72.0",
-    "oxlint": "^1.87.0",
-    "oxlint-tsgolint": "^7.0.2003",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "pngjs": "^7.0.0",
-    "publint": "^0.3.15",
-    "sass": "^1.104.0",
+    "publint": "^0.3.25",
+    "sass": "^1.109.0",
     "typescript": "^7.0.2",
-    "vite": "^8.2.1",
-    "vitest": "^5.0.3"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@10.28.1+sha512.7d7dbbca9e99447b7c3bf7a73286afaaf6be99251eb9498baefa7d406892f67b879adb3a1d7e687fc4ccc1a388c7175fbaae567a26ab44d1067b54fcb0d6a316"
+  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
 }
