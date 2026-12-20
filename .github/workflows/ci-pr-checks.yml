@@ -2,19 +2,137 @@ name: CI / PR Checks
 
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  pr-title:
-    uses: perawallet/.github/.github/workflows/pr-title.yml@main
-  cla:
-    uses: perawallet/.github/.github/workflows/cla.yml@main
+  checks:
+    name: Lint, typecheck & test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: ".tool-versions"
+          cache: pnpm
+
+      # A stale lockfile fails `--frozen-lockfile` with a cryptic error; say
+      # what to do instead.
+      - name: Lockfile drift check
+        run: |
+          if ! pnpm install --lockfile-only --frozen-lockfile; then
+            echo "::error::pnpm-lock.yaml is out of date with package.json."
+            echo "Run 'pnpm install' locally and commit the updated lockfile."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type-aware lint
+        run: pnpm lint:types
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test:coverage
+
+      - name: Build
+        run: pnpm build
+
+      # The published shape: exports map, files list and type resolution
+      # under every moduleResolution a consumer might use.
+      - name: Check package
+        run: pnpm check:package
+
+  e2e:
+    name: E2E (Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: ".tool-versions"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E
+        run: pnpm test:e2e
+
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-traces
+          path: e2e/test-results
+          retention-days: 7
+
+  secret-scan:
+    uses: perawallet/.github/.github/workflows/secret-scan.yml@v1
+    permissions:
+      contents: read
+
   actionlint:
-    uses: perawallet/.github/.github/workflows/actionlint.yml@main
+    uses: perawallet/.github/.github/workflows/actionlint.yml@v1
+    permissions:
+      contents: read
+
+  pnpm-audit:
+    uses: perawallet/.github/.github/workflows/pnpm-audit.yml@v1
+    permissions:
+      contents: read
+
+  dependency-review:
+    uses: perawallet/.github/.github/workflows/dependency-review.yml@v1
+    permissions:
+      contents: read
+
+  ci-passed:
+    name: ci-passed
+    if: always()
+    needs: [checks, e2e, secret-scan, actionlint, pnpm-audit, dependency-review]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Fail if a required job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "::error::a required job ended with $r"; exit 1 ;; esac
+          done

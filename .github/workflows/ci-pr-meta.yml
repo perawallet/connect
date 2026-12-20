@@ -1,0 +1,35 @@
+name: CI / PR Meta
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: ci-pr-meta-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    uses: perawallet/.github/.github/workflows/pr-title.yml@v1
+    permissions: {}
+
+  cla:
+    uses: perawallet/.github/.github/workflows/cla.yml@v1
+    permissions: {}
+
+  pr-meta-passed:
+    name: pr-meta-passed
+    if: always()
+    needs: [pr-title, cla]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Fail if a required job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "::error::a required job ended with $r"; exit 1 ;; esac
+          done
